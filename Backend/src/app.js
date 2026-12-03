@@ -11,6 +11,9 @@ import { transaccionesRouter } from './routes/transacciones.routes.js'
 import { recibosRouter } from './routes/recibos.routes.js'
 import { vozRouter } from './routes/voz.routes.js'
 import { chatRouter } from './routes/chat.routes.js'
+import { productosRouter } from './routes/productos.routes.js'
+import { categoriasPruebaRouter } from './routes/categorias-prueba.routes.js'
+import { tablasPruebaRouter } from './routes/tablas-prueba.routes.js'
 import { requireAuth } from './middleware/auth.js'
 import { errorHandler } from './middleware/errorHandler.js'
 
@@ -30,6 +33,9 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok' }))
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openapi))
 
 app.use('/api', demoRouter)
+app.use('/api/productos', productosRouter)
+app.use('/api/categorias-prueba', categoriasPruebaRouter)
+app.use('/api', tablasPruebaRouter)
 app.use('/api/auth', authRouter)
 app.use('/api/perfiles', requireAuth, perfilesRouter)
 app.use('/api/perfiles/:perfilId/cuentas', requireAuth, cuentasRouter)

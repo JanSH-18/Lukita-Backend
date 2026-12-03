@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
+    "db:setup:producto": "node scripts/actualizar-producto.js",
+    "db:seed": "node seed.js",
     "prisma:generate": "prisma generate",
     "prisma:studio": "prisma studio"
   },

@@ -9,6 +9,15 @@ Incluye Swagger en `/api-docs` y los retos de clase en `/api/saludo`, `/api/yo`,
 3. `npx prisma generate`
 4. `npm run dev`
 
+## CRUD de tablas de prueba (PPT)
+- El recurso principal es la tabla existente `public."Producto"`, relacionada con `public."Categoria"`. Las tablas `Cliente`, `Pedido` y `Prueba` del seed también se modelan en `public`.
+- Configura `DATABASE_URL` para la misma rama Neon donde existen esas tablas.
+- Ejecuta `npm run db:setup:producto` para añadir `stock` y `fecha` a `public."Producto"` sin borrar registros ni crear tablas nuevas.
+- Ejecuta `npm run prisma:generate` y luego `npm run db:seed` para completar/reutilizar los datos de las cinco tablas de prueba sin borrar filas.
+- Swagger en `/api-docs` agrupa los endpoints por tabla: `Categoria`, `Cliente`, `Pedido`, `Producto` y `Prueba`. Cada grupo incluye GET de lista y por ID, POST, PUT, PATCH y DELETE.
+- Los GET que no pertenecen a las tablas de prueba permanecen en `default`. Pedido requiere un `clienteId` existente y Producto una `categoriaId` existente.
+- Los POST responden 201, las actualizaciones 200, los DELETE 204, los datos inválidos 400, los IDs inexistentes 404 y los borrados bloqueados por relaciones 409.
+
 ## Render
 - Root Directory: la carpeta donde está este `package.json`
 - Build Command: `npm install && npx prisma generate`
@@ -17,5 +26,5 @@ Incluye Swagger en `/api-docs` y los retos de clase en `/api/saludo`, `/api/yo`,
 
 ## Importante
 - NO correr `prisma migrate reset`: puede borrar el esquema `lukita`.
-- Las tablas vienen de `Lukita-BD.sql`; no se usan migraciones de Prisma. Si cambia la BD: `npx prisma db pull`.
+- Las tablas financieras reales permanecen en `lukita`; el CRUD de clase usa las tablas ya existentes en `public`.
 - Si `lukita.perfiles` no tiene la columna `ruc`: `alter table lukita.perfiles add column ruc varchar(11);`

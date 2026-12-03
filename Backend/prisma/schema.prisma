@@ -1,7 +1,6 @@
-// Escrito a mano a partir de ../Lukita-BD.sql, que es la fuente de verdad real.
-// En cuanto exista una base de datos viva con ese SQL aplicado, corran
-// `npx prisma db pull` para que Prisma regenere este archivo desde la BD
-// y corrija cualquier detalle que aqui se haya escrito a mano.
+// Los modelos lukita reflejan ../Lukita-BD.sql. Los modelos de clase apuntan
+// a las tablas existentes en el schema PostgreSQL public.
+// `npx prisma db pull` contra una base viva puede regenerar este archivo.
 //
 // Dos cosas que el SQL expresa y Prisma no puede modelar en este archivo:
 // - Los `check (...)` de cada tabla (ej. tipo in ('ingreso','gasto')).
@@ -17,7 +16,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  schemas  = ["lukita"]
+  schemas  = ["lukita", "public"]
 }
 
 model Usuario {
@@ -43,7 +42,7 @@ model Perfil {
   ruc       String?  @db.VarChar(11)
   creadoEn  DateTime @default(now()) @map("creado_en") @db.Timestamptz(6)
 
-  usuario       Usuario         @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  usuario       Usuario          @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   cuentas       Cuenta[]
   categorias    Categoria[]
   recurrentes   PagoRecurrente[]
@@ -93,19 +92,19 @@ model Categoria {
 }
 
 model PagoRecurrente {
-  id            BigInt   @id @default(autoincrement())
-  perfilId      BigInt   @map("perfil_id")
-  cuentaId      BigInt   @map("cuenta_id")
-  categoriaId   BigInt   @map("categorias_id")
+  id           BigInt   @id @default(autoincrement())
+  perfilId     BigInt   @map("perfil_id")
+  cuentaId     BigInt   @map("cuenta_id")
+  categoriaId  BigInt   @map("categorias_id")
   // check (tipo in ('ingreso','gasto'))
-  tipo          String   @db.VarChar(8)
-  descripcion   String?  @db.VarChar(200)
+  tipo         String   @db.VarChar(8)
+  descripcion  String?  @db.VarChar(200)
   // check (monto > 0)
-  monto         Decimal  @db.Decimal(12, 2)
+  monto        Decimal  @db.Decimal(12, 2)
   // check (frecuencia in ('semanal','quincenal','mensual','anual'))
-  frecuencia    String   @db.VarChar(10)
-  proximaFecha  DateTime @map("proxima_fecha") @db.Date
-  activo        Boolean  @default(true)
+  frecuencia   String   @db.VarChar(10)
+  proximaFecha DateTime @map("proxima_fecha") @db.Date
+  activo       Boolean  @default(true)
 
   perfil        Perfil        @relation(fields: [perfilId], references: [id], onDelete: Cascade)
   cuenta        Cuenta        @relation(fields: [cuentaId], references: [id], onDelete: NoAction)
@@ -164,19 +163,71 @@ model Presupuesto {
 }
 
 model MetaAhorro {
-  id             BigInt   @id @default(autoincrement())
-  perfilId       BigInt   @map("perfil_id")
-  nombre         String   @db.VarChar(100)
+  id            BigInt   @id @default(autoincrement())
+  perfilId      BigInt   @map("perfil_id")
+  nombre        String   @db.VarChar(100)
   // check (monto_objetivo > 0)
-  montoObjetivo  Decimal  @map("monto_objetivo") @db.Decimal(12, 2)
+  montoObjetivo Decimal  @map("monto_objetivo") @db.Decimal(12, 2)
   // check (monto_actual >= 0)
-  montoActual    Decimal  @default(0) @map("monto_actual") @db.Decimal(12, 2)
-  fechaLimite    DateTime @map("fecha_limite") @db.Date
-  creadoEn       DateTime @default(now()) @map("creado_en") @db.Timestamptz(6)
+  montoActual   Decimal  @default(0) @map("monto_actual") @db.Decimal(12, 2)
+  fechaLimite   DateTime @map("fecha_limite") @db.Date
+  creadoEn      DateTime @default(now()) @map("creado_en") @db.Timestamptz(6)
 
   perfil Perfil @relation(fields: [perfilId], references: [id], onDelete: Cascade)
 
   @@index([perfilId])
   @@map("metas_ahorro")
   @@schema("lukita")
+}
+
+model Prueba {
+  id     Int      @id @default(autoincrement())
+  nombre String
+  fecha  DateTime
+
+  @@map("Prueba")
+  @@schema("public")
+}
+
+model CategoriaPrueba {
+  id        Int        @id @default(autoincrement())
+  nombre    String
+  productos Producto[]
+
+  @@map("Categoria")
+  @@schema("public")
+}
+
+model Producto {
+  id          Int             @id @default(autoincrement())
+  nombre      String
+  precio      Float
+  categoriaId Int
+  stock       Int             @default(0)
+  fecha       DateTime        @default(now())
+  categoria   CategoriaPrueba @relation(fields: [categoriaId], references: [id])
+
+  @@map("Producto")
+  @@schema("public")
+}
+
+model Cliente {
+  id      Int      @id @default(autoincrement())
+  nombre  String
+  correo  String
+  pedidos Pedido[]
+
+  @@map("Cliente")
+  @@schema("public")
+}
+
+model Pedido {
+  id        Int      @id @default(autoincrement())
+  clienteId Int
+  total     Float
+  fecha     DateTime @default(now())
+  cliente   Cliente  @relation(fields: [clienteId], references: [id])
+
+  @@map("Pedido")
+  @@schema("public")
 }
