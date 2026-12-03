@@ -15,7 +15,7 @@ Incluye Swagger en `/api-docs` y los retos de clase en `/api/saludo`, `/api/yo`,
 - Ejecuta `npm run db:setup:producto` para añadir `stock` y `fecha` a `public."Producto"` sin borrar registros ni crear tablas nuevas.
 - Ejecuta `npm run prisma:generate` y luego `npm run db:seed` para completar/reutilizar los datos de las cinco tablas de prueba sin borrar filas.
 - Swagger en `/api-docs` agrupa los endpoints por tabla: `Categoria`, `Cliente`, `Pedido`, `Producto` y `Prueba`. Cada grupo incluye GET de lista y por ID, POST, PUT, PATCH y DELETE.
-- Los GET que no pertenecen a las tablas de prueba permanecen en `default`. Pedido requiere un `clienteId` existente y Producto una `categoriaId` existente.
+- Los GET de los retos (`/api/saludo`, `/api/yo` y `/api/edad/{anio}`) permanecen en `default`. Pedido requiere un `clienteId` existente y Producto una `categoriaId` existente.
 - Los POST responden 201, las actualizaciones 200, los DELETE 204, los datos inválidos 400, los IDs inexistentes 404 y los borrados bloqueados por relaciones 409.
 
 ## Render

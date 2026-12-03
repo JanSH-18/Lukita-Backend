@@ -14,95 +14,6 @@ export default {
     { name: 'Registro de prueba', description: 'CRUD de public."Prueba".' },
   ],
   paths: {
-    "/": {
-      get: {
-        tags: ['default'],
-        summary: 'Estado general de la API',
-        responses: {
-          200: { description: 'API disponible' }
-        }
-      }
-    },
-    "/api/health": {
-      get: {
-        tags: ['default'],
-        summary: 'Verifica que la API este disponible',
-        responses: {
-          200: { description: 'API disponible' }
-        }
-      }
-    },
-    "/api/perfiles": {
-      get: {
-        tags: ['default'],
-        summary: "Lista los perfiles del usuario autenticado",
-        security: [{ bearerAuth: [] }],
-        responses: {
-          200: { description: "Perfiles encontrados" },
-          401: { description: "Token ausente o invalido" }
-        }
-      }
-    },
-    "/api/perfiles/{perfilId}/cuentas": {
-      parameters: [
-        {
-          name: "perfilId",
-          in: "path",
-          required: true,
-          schema: { type: "string", pattern: "^[1-9]\\d*$" }
-        }
-      ],
-      get: {
-        tags: ['default'],
-        summary: "Lista las cuentas del perfil",
-        security: [{ bearerAuth: [] }],
-        responses: {
-          200: { description: "Cuentas encontradas" },
-          401: { description: "Token ausente o invalido" },
-          404: { description: "Perfil no encontrado" }
-        }
-      }
-    },
-    "/api/perfiles/{perfilId}/categorias": {
-      parameters: [
-        {
-          name: "perfilId",
-          in: "path",
-          required: true,
-          schema: { type: "string", pattern: "^[1-9]\\d*$" }
-        }
-      ],
-      get: {
-        tags: ['default'],
-        summary: "Lista las categorias del perfil",
-        security: [{ bearerAuth: [] }],
-        responses: {
-          200: { description: "Categorias encontradas" },
-          401: { description: "Token ausente o invalido" },
-          404: { description: "Perfil no encontrado" }
-        }
-      }
-    },
-    "/api/perfiles/{perfilId}/transacciones": {
-      parameters: [
-        {
-          name: "perfilId",
-          in: "path",
-          required: true,
-          schema: { type: "string", pattern: "^[1-9]\\d*$" }
-        }
-      ],
-      get: {
-        tags: ['default'],
-        summary: "Lista las transacciones del perfil",
-        security: [{ bearerAuth: [] }],
-        responses: {
-          200: { description: "Transacciones encontradas" },
-          401: { description: "Token ausente o invalido" },
-          404: { description: "Perfil no encontrado" }
-        }
-      }
-    },
     "/api/saludo": {
       get: {
         tags: ['default'],
@@ -643,13 +554,6 @@ export default {
     }
   },
   components: {
-    securitySchemes: {
-      bearerAuth: {
-        type: "http",
-        scheme: "bearer",
-        bearerFormat: "JWT"
-      }
-    },
     schemas: {
       ProductoInput: {
         type: "object",
