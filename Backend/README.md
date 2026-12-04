@@ -19,10 +19,10 @@ Incluye Swagger en `/api-docs` y los retos de clase en `/api/saludo`, `/api/yo`,
 - Los POST responden 201, las actualizaciones 200, los DELETE 204, los datos inválidos 400, los IDs inexistentes 404 y los borrados bloqueados por relaciones 409.
 
 ## Render
-- Root Directory: la carpeta donde está este `package.json`
-- Build Command: `npm install && npx prisma generate`
-- Start Command: `npm start`
-- Variables: `DATABASE_URL`, `JWT_SECRET` (obligatorias) y las opcionales de `.env.example`
+- El blueprint `../render.yaml` configura Root Directory `Backend`, Build Command `npm ci && npm run prisma:generate`, Start Command `npm start` y health check en `/api/health`.
+- Para desplegar, conecta el repositorio en Render usando Blueprint y configura `DATABASE_URL` con la URL de Neon de producción. Render genera `JWT_SECRET` automáticamente.
+- Las variables de servicios opcionales (Groq, Azure Speech y Vision Aula) se agregan en Render solo si se van a usar.
+- El despliegue no ejecuta migraciones ni el seed automáticamente; así se evita modificar datos de Neon al publicar.
 
 ## Importante
 - NO correr `prisma migrate reset`: puede borrar el esquema `lukita`.
