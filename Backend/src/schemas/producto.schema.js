@@ -13,7 +13,9 @@ export const crearProductoSchema = z.object({
   stock: camposProducto.stock.default(0),
 })
 
+
 export const actualizarProductoSchema = z.object(camposProducto)
+
 
 export const actualizarParcialProductoSchema = z
   .object(camposProducto)
