@@ -7,6 +7,7 @@ import { env } from '../config/env.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
 import { HttpError } from '../utils/httpError.js'
 import { isValidRuc } from '../lib/ruc.js'
+import { requireAuth } from '../middleware/auth.js'
 
 export const authRouter = Router()
 
@@ -104,5 +105,28 @@ authRouter.post(
     if (!usuario || !coincide) throw new HttpError(401, 'Correo o contraseña incorrectos')
 
     res.json({ token: signToken(usuario), usuario: toPublicUsuario(usuario) })
+  }),
+)
+
+authRouter.get(
+  '/perfil',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const usuario = await prisma.usuario.findUnique({
+      where: { id: req.usuarioId },
+      select: {
+        id: true,
+        nombre: true,
+        email: true,
+        perfiles: {
+          select: { id: true, tipo: true, nombre: true, ruc: true },
+          orderBy: { creadoEn: 'asc' },
+        },
+      },
+    })
+
+    if (!usuario) throw new HttpError(404, 'Usuario no encontrado')
+
+    res.json({ usuario: toPublicUsuario(usuario), perfiles: usuario.perfiles })
   }),
 )

@@ -3,10 +3,11 @@ export default {
   info: {
     title: 'Lukita API',
     version: '1.0.0',
-    description: 'API de Lukita (finanzas) y retos de clase. Las rutas /api/perfiles/... requieren Authorization: Bearer <token>.', 
+    description: 'API de Lukita (finanzas) y retos de clase. Las rutas /api/perfiles/..., /api/auth/perfil y las escrituras de /api/productos requieren un token Bearer.',
   },
   tags: [
     { name: 'default', description: 'Endpoints generales de la API.' },
+    { name: 'Autenticacion', description: 'Registro, inicio de sesion y perfil autenticado.' },
     { name: 'Categoria de prueba', description: 'CRUD de public."Categoria".' },
     { name: 'Cliente de prueba', description: 'CRUD de public."Cliente".' },
     { name: 'Pedido de prueba', description: 'CRUD de public."Pedido".' },
@@ -14,6 +15,66 @@ export default {
     { name: 'Registro de prueba', description: 'CRUD de public."Prueba".' },
   ],
   paths: {
+    "/api/auth/registro": {
+      post: {
+        tags: ['Autenticacion'],
+        summary: "Registra una cuenta y devuelve un token JWT",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/RegistroInput" },
+              example: {
+                name: "Usuario de prueba",
+                email: "usuario.prueba@example.com",
+                password: "ClaveTemporal123",
+                usageType: "personal"
+              }
+            }
+          }
+        },
+        responses: {
+          201: { description: "Cuenta creada; devuelve token y usuario" },
+          400: { description: "Datos invalidos" },
+          409: { description: "Ya existe una cuenta con ese correo" }
+        }
+      }
+    },
+    "/api/auth/login": {
+      post: {
+        tags: ['Autenticacion'],
+        summary: "Inicia sesion y devuelve un token JWT",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { $ref: "#/components/schemas/LoginInput" },
+              example: {
+                email: "usuario.prueba@example.com",
+                password: "ClaveTemporal123"
+              }
+            }
+          }
+        },
+        responses: {
+          200: { description: "Inicio de sesion correcto; devuelve token y usuario" },
+          400: { description: "Datos invalidos" },
+          401: { description: "Correo o contraseña incorrectos" }
+        }
+      }
+    },
+    "/api/auth/perfil": {
+      get: {
+        tags: ['Autenticacion'],
+        summary: "Devuelve el usuario autenticado y sus perfiles",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: "Usuario autenticado y perfiles asociados" },
+          401: { description: "Token ausente, invalido o vencido" },
+          404: { description: "Usuario no encontrado" }
+        }
+      }
+    },
     "/api/saludo": {
       get: {
         tags: ['default'],
@@ -468,6 +529,7 @@ export default {
       post: {
         tags: ['Producto de prueba'],
         summary: "Crea un producto de prueba",
+        security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
           content: {
@@ -510,6 +572,7 @@ export default {
       put: {
         tags: ['Producto de prueba'],
         summary: "Reemplaza todos los campos de un producto",
+        security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
           content: {
@@ -527,6 +590,7 @@ export default {
       patch: {
         tags: ['Producto de prueba'],
         summary: "Actualiza parcialmente un producto",
+        security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
           content: {
@@ -545,6 +609,7 @@ export default {
       delete: {
         tags: ['Producto de prueba'],
         summary: "Elimina un producto de prueba",
+        security: [{ bearerAuth: [] }],
         responses: {
           204: { description: "Producto eliminado sin cuerpo de respuesta" },
           400: { description: "ID invalido" },
@@ -554,7 +619,33 @@ export default {
     }
   },
   components: {
+    securitySchemes: {
+      bearerAuth: {
+        type: "http",
+        scheme: "bearer",
+        bearerFormat: "JWT"
+      }
+    },
     schemas: {
+      RegistroInput: {
+        type: "object",
+        required: ["name", "email", "password", "usageType"],
+        properties: {
+          name: { type: "string", minLength: 1, maxLength: 120 },
+          email: { type: "string", format: "email", maxLength: 120 },
+          password: { type: "string", minLength: 8, maxLength: 72 },
+          usageType: { type: "string", enum: ["personal", "empresarial"] },
+          ruc: { type: "string", minLength: 11, maxLength: 11 }
+        }
+      },
+      LoginInput: {
+        type: "object",
+        required: ["email", "password"],
+        properties: {
+          email: { type: "string", format: "email" },
+          password: { type: "string", minLength: 1 }
+        }
+      },
       ProductoInput: {
         type: "object",
         required: ["nombre", "precio", "fecha", "categoriaId"],

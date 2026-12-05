@@ -9,6 +9,13 @@ Incluye Swagger en `/api-docs` y los retos de clase en `/api/saludo`, `/api/yo`,
 3. `npx prisma generate`
 4. `npm run dev`
 
+## Autenticacion JWT
+- `POST /api/auth/registro` crea una cuenta y devuelve un token; `POST /api/auth/login` lo devuelve para una cuenta existente.
+- En Swagger (`/api-docs`), usa **Authorize** y pega solo el token, sin escribir `Bearer ` delante.
+- `GET /api/auth/perfil` verifica el token y devuelve el usuario y sus perfiles.
+- Las rutas `/api/perfiles/...` y las escrituras (`POST`, `PUT`, `PATCH`, `DELETE`) de `/api/productos` requieren autenticacion. Las lecturas de productos permanecen publicas.
+- En local, configura un `JWT_SECRET` largo y aleatorio en `.env`; no subas ese archivo al repositorio. Render genera `JWT_SECRET` mediante el blueprint.
+
 ## CRUD de tablas de prueba (PPT)
 - El recurso principal es la tabla existente `public."Producto"`, relacionada con `public."Categoria"`. Las tablas `Cliente`, `Pedido` y `Prueba` del seed también se modelan en `public`.
 - Configura `DATABASE_URL` para la misma rama Neon donde existen esas tablas.

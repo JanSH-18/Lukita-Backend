@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { asyncHandler } from '../utils/asyncHandler.js'
 import { validar } from '../middleware/validar.js'
+import { requireAuth } from '../middleware/auth.js'
 import {
   actualizarParcialProductoSchema,
   actualizarProductoSchema,
@@ -17,7 +18,7 @@ productosRouter.get(
   asyncHandler(productosController.listar),
 )
 productosRouter.get('/:id', asyncHandler(productosController.obtener))
-productosRouter.post('/', validar(crearProductoSchema), asyncHandler(productosController.crear))
-productosRouter.put('/:id', validar(actualizarProductoSchema), asyncHandler(productosController.actualizar))
-productosRouter.patch('/:id', validar(actualizarParcialProductoSchema), asyncHandler(productosController.actualizarParcial))
-productosRouter.delete('/:id', asyncHandler(productosController.eliminar))
+productosRouter.post('/', requireAuth, validar(crearProductoSchema), asyncHandler(productosController.crear))
+productosRouter.put('/:id', requireAuth, validar(actualizarProductoSchema), asyncHandler(productosController.actualizar))
+productosRouter.patch('/:id', requireAuth, validar(actualizarParcialProductoSchema), asyncHandler(productosController.actualizarParcial))
+productosRouter.delete('/:id', requireAuth, asyncHandler(productosController.eliminar))
