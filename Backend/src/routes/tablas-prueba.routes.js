@@ -1,6 +1,8 @@
 import { Router } from 'express'
 import { asyncHandler } from '../utils/asyncHandler.js'
 import { validar } from '../middleware/validar.js'
+import { requireAuth } from '../middleware/auth.js'
+import { permitir } from '../middleware/permitir.js'
 import {
   actualizarClientePruebaSchema,
   actualizarParcialClientePruebaSchema,
@@ -17,6 +19,10 @@ import * as tablasPruebaController from '../controllers/tablas-prueba.controller
 
 export const tablasPruebaRouter = Router()
 
+tablasPruebaRouter.use('/clientes', requireAuth)
+tablasPruebaRouter.use('/pedidos', requireAuth)
+tablasPruebaRouter.use('/pruebas', requireAuth)
+
 tablasPruebaRouter.get('/clientes', asyncHandler(tablasPruebaController.listarClientes))
 tablasPruebaRouter.get(
   '/clientes/:id',
@@ -30,18 +36,21 @@ tablasPruebaRouter.post(
 )
 tablasPruebaRouter.put(
   '/clientes/:id',
+  permitir('admin'),
   validar(idPruebaParamSchema, 'params'),
   validar(actualizarClientePruebaSchema),
   asyncHandler(tablasPruebaController.actualizarCliente),
 )
 tablasPruebaRouter.patch(
   '/clientes/:id',
+  permitir('admin'),
   validar(idPruebaParamSchema, 'params'),
   validar(actualizarParcialClientePruebaSchema),
   asyncHandler(tablasPruebaController.actualizarParcialCliente),
 )
 tablasPruebaRouter.delete(
   '/clientes/:id',
+  permitir('admin'),
   validar(idPruebaParamSchema, 'params'),
   asyncHandler(tablasPruebaController.eliminarCliente),
 )
@@ -59,18 +68,21 @@ tablasPruebaRouter.post(
 )
 tablasPruebaRouter.put(
   '/pedidos/:id',
+  permitir('admin'),
   validar(idPruebaParamSchema, 'params'),
   validar(actualizarPedidoPruebaSchema),
   asyncHandler(tablasPruebaController.actualizarPedido),
 )
 tablasPruebaRouter.patch(
   '/pedidos/:id',
+  permitir('admin'),
   validar(idPruebaParamSchema, 'params'),
   validar(actualizarParcialPedidoPruebaSchema),
   asyncHandler(tablasPruebaController.actualizarParcialPedido),
 )
 tablasPruebaRouter.delete(
   '/pedidos/:id',
+  permitir('admin'),
   validar(idPruebaParamSchema, 'params'),
   asyncHandler(tablasPruebaController.eliminarPedido),
 )
@@ -88,18 +100,21 @@ tablasPruebaRouter.post(
 )
 tablasPruebaRouter.put(
   '/pruebas/:id',
+  permitir('admin'),
   validar(idPruebaParamSchema, 'params'),
   validar(actualizarPruebaSchema),
   asyncHandler(tablasPruebaController.actualizarPrueba),
 )
 tablasPruebaRouter.patch(
   '/pruebas/:id',
+  permitir('admin'),
   validar(idPruebaParamSchema, 'params'),
   validar(actualizarParcialPruebaSchema),
   asyncHandler(tablasPruebaController.actualizarParcialPrueba),
 )
 tablasPruebaRouter.delete(
   '/pruebas/:id',
+  permitir('admin'),
   validar(idPruebaParamSchema, 'params'),
   asyncHandler(tablasPruebaController.eliminarPrueba),
 )

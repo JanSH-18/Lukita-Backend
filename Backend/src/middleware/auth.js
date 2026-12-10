@@ -14,7 +14,12 @@ export function requireAuth(req, res, next) {
 
   try {
     const payload = jwt.verify(token, env.jwtSecret)
+    if (typeof payload !== 'object' || payload === null || typeof payload.sub !== 'string') {
+      throw new Error('Token payload is invalid')
+    }
+
     req.usuarioId = BigInt(payload.sub)
+    req.usuarioRol = payload.rol === 'admin' ? 'admin' : 'usuario'
     next()
   } catch {
     next(new HttpError(401, 'Token invalido o vencido'))

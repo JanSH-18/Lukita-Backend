@@ -1,9 +1,9 @@
-export default {
+const openapi = {
   openapi: '3.0.0',
   info: {
     title: 'Lukita API',
     version: '1.0.0',
-    description: 'API de Lukita (finanzas) y retos de clase. Las rutas /api/perfiles/..., /api/auth/perfil y las escrituras de /api/productos requieren un token Bearer.',
+    description: 'API de Lukita y retos de clase. Los CRUD de tablas de prueba requieren JWT: usuario lee y crea; admin puede editar y eliminar.',
   },
   tags: [
     { name: 'default', description: 'Endpoints generales de la API.' },
@@ -512,23 +512,52 @@ export default {
     "/api/productos": {
       get: {
         tags: ['Producto de prueba'],
-        summary: "Lista productos de prueba",
+        summary: "Lista productos con paginacion y filtros",
         parameters: [
+          {
+            name: "page",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 1000000, default: 1 }
+          },
+          {
+            name: "limit",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 100, default: 10 }
+          },
           {
             name: "categoriaId",
             in: "query",
             required: false,
             schema: { type: "integer", minimum: 1, maximum: 2147483647 }
+          },
+          {
+            name: "nombre",
+            in: "query",
+            required: false,
+            description: "Busqueda parcial, sin distinguir mayusculas",
+            schema: { type: "string", minLength: 1, maxLength: 120 }
           }
         ],
         responses: {
-          200: { description: "Productos encontrados" },
-          400: { description: "Filtro invalido" }
+          200: {
+            description: "Productos y metadatos de paginacion",
+            content: {
+              "application/json": {
+                example: {
+                  data: [{ id: 1, nombre: "Agua mineral", categoria: { id: 1, nombre: "Bebidas" } }],
+                  meta: { page: 1, limit: 10, total: 1, totalPages: 1 }
+                }
+              }
+            }
+          },
+          400: { description: "Paginacion o filtro invalido" }
         }
       },
       post: {
         tags: ['Producto de prueba'],
-        summary: "Crea un producto de prueba",
+        summary: "Crea un producto (usuario y admin)",
         security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
@@ -562,7 +591,7 @@ export default {
       ],
       get: {
         tags: ['Producto de prueba'],
-        summary: "Obtiene un producto de prueba",
+        summary: "Obtiene un producto",
         responses: {
           200: { description: "Producto encontrado" },
           400: { description: "ID invalido" },
@@ -571,7 +600,7 @@ export default {
       },
       put: {
         tags: ['Producto de prueba'],
-        summary: "Reemplaza todos los campos de un producto",
+        summary: "Reemplaza todos los campos de un producto (solo admin)",
         security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
@@ -589,7 +618,7 @@ export default {
       },
       patch: {
         tags: ['Producto de prueba'],
-        summary: "Actualiza parcialmente un producto",
+        summary: "Actualiza parcialmente un producto (solo admin)",
         security: [{ bearerAuth: [] }],
         requestBody: {
           required: true,
@@ -608,7 +637,7 @@ export default {
       },
       delete: {
         tags: ['Producto de prueba'],
-        summary: "Elimina un producto de prueba",
+        summary: "Elimina un producto (solo admin)",
         security: [{ bearerAuth: [] }],
         responses: {
           204: { description: "Producto eliminado sin cuerpo de respuesta" },
@@ -746,4 +775,21 @@ export default {
       }
     }
   }
-};
+}
+
+for (const [path, pathItem] of Object.entries(openapi.paths)) {
+  if (!/^\/api\/(categorias-prueba|clientes|pedidos|pruebas|productos)(\/|$)/.test(path)) continue
+
+  for (const method of ['get', 'post', 'put', 'patch', 'delete']) {
+    const operation = pathItem[method]
+    if (!operation) continue
+
+    operation.security = [{ bearerAuth: [] }]
+    operation.responses[401] ??= { description: 'Token ausente, invalido o vencido' }
+    if (['put', 'patch', 'delete'].includes(method)) {
+      operation.responses[403] ??= { description: 'Accion reservada para admin' }
+    }
+  }
+}
+
+export default openapi

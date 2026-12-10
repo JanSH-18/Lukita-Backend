@@ -37,11 +37,15 @@ const loginSchema = z.object({
 })
 
 function signToken(usuario) {
-  return jwt.sign({ sub: usuario.id.toString() }, env.jwtSecret, { expiresIn: env.jwtExpiresIn })
+  return jwt.sign(
+    { sub: usuario.id.toString(), rol: usuario.rol },
+    env.jwtSecret,
+    { expiresIn: env.jwtExpiresIn },
+  )
 }
 
 function toPublicUsuario(usuario) {
-  return { id: usuario.id, name: usuario.nombre, email: usuario.email }
+  return { id: usuario.id, name: usuario.nombre, email: usuario.email, rol: usuario.rol }
 }
 
 // El indice unico real es sobre lower(email); normalizamos aqui para
@@ -118,6 +122,7 @@ authRouter.get(
         id: true,
         nombre: true,
         email: true,
+        rol: true,
         perfiles: {
           select: { id: true, tipo: true, nombre: true, ruc: true },
           orderBy: { creadoEn: 'asc' },

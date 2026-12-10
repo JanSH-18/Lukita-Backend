@@ -24,6 +24,7 @@ model Usuario {
   nombre   String   @db.VarChar(120)
   email    String   @unique @db.VarChar(120)
   password String
+  rol      String   @default("usuario") @db.VarChar(20)
   creadoEn DateTime @default(now()) @map("creado_en") @db.Timestamptz(6)
 
   perfiles Perfil[]
