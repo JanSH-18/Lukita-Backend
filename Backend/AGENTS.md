@@ -7,13 +7,13 @@
   única barrera además de la base de datos.
 - Autenticación por JWT (`Authorization: Bearer <token>`), passwords con
   `bcryptjs`.
-- No hay TypeScript ni test suite todavía.
+- No hay TypeScript ni suite Node.js; las pruebas API se mantienen en `postman/`.
 
 ## Comandos
 - `npm run dev` - servidor con `node --watch`
 - `npm start` - servidor normal
 - `npm run prisma:generate` - regenerar el cliente tras tocar `prisma/schema.prisma`
-- `npm run prisma:migrate` - crear y aplicar una migración (requiere `DATABASE_URL`)
+- `npm run prisma:migrate:deploy` - aplicar migraciones versionadas (requiere `DATABASE_URL`)
 - No inventen scripts de `test`, `lint` ni `build`: no existen.
 
 ## Reglas

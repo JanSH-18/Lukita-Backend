@@ -10,6 +10,7 @@
     "db:setup:producto": "node scripts/actualizar-producto.js",
     "db:seed": "node seed.js",
     "prisma:generate": "prisma generate",
+    "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:studio": "prisma studio"
   },
   "dependencies": {

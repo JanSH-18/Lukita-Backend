@@ -22,12 +22,32 @@ async function validarCategoria(categoriaId) {
 }
 
 export async function listar(req, res) {
-  const productos = await prisma.producto.findMany({
-    where: req.validatedQuery.categoriaId ? { categoriaId: req.validatedQuery.categoriaId } : undefined,
-    orderBy: { id: 'asc' },
-    include: { categoria: true },
+  const { page, limit, categoriaId, nombre } = req.validatedQuery
+  const where = {
+    ...(categoriaId === undefined ? {} : { categoriaId }),
+    ...(nombre === undefined ? {} : { nombre: { contains: nombre, mode: 'insensitive' } }),
+  }
+
+  const [data, total] = await Promise.all([
+    prisma.producto.findMany({
+      where,
+      skip: (page - 1) * limit,
+      take: limit,
+      orderBy: { id: 'asc' },
+      include: { categoria: true },
+    }),
+    prisma.producto.count({ where }),
+  ])
+
+  res.json({
+    data,
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
   })
-  res.json(productos)
 }
 
 export async function obtener(req, res) {
