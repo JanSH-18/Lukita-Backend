@@ -43,8 +43,9 @@ Aplica a los CRUD protegidos de productos, categorias, clientes, pedidos y prueb
 
 ## Postman
 - Importa la colección `postman/Lukita API.postman_collection.json` y un entorno de `postman/environments/`.
-- La colección prueba registro/login, roles, 401/403, paginacion, filtros, FK invalida y relación Producto-Categoria.
-- Para probar las peticiones de admin, pega un token admin en la variable `adminToken` del entorno activo.
+- Los exports para la entrega también están en `../postman/` en la raíz del repositorio, organizados por recurso con entornos Local y Render.
+- La colección contiene pruebas de autenticación, permisos, paginación, filtros, FK y relación Producto-Categoria; los logins guardan `tokenUsuario` y `tokenAdmin` en el entorno activo.
+- Configura `userEmail`, `userPassword`, `adminEmail` y `adminPassword` con las cuentas de prueba del entorno antes de correr la colección; las contraseñas y tokens son secretos y no deben exportarse.
 
 ## Render
 - El blueprint `../render.yaml` configura Root Directory `Backend`, Build Command `npm ci && npm run prisma:generate`, Start Command `npm start` y health check en `/api/health`.

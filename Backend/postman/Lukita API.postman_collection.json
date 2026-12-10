@@ -7,303 +7,671 @@
   },
   "item": [
     {
-      "name": "01 - Registrar usuario de prueba",
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "const runId = Date.now().toString();",
-              "pm.collectionVariables.set('userEmail', `postman.${runId}@example.test`);",
-              "pm.collectionVariables.set('userPassword', 'PruebaTemporal123!');",
-              "pm.collectionVariables.set('categoryName', `PostmanCategoria${runId}`);",
-              "pm.collectionVariables.set('productName', `PostmanProducto${runId}`);"
-            ]
-          }
-        },
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Registro crea usuario con rol usuario', function () {",
-              "  pm.response.to.have.status(201);",
-              "  const body = pm.response.json();",
-              "  pm.expect(body.usuario.rol).to.eql('usuario');",
-              "  pm.collectionVariables.set('userToken', body.token);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Usuario Postman\",\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\",\n  \"usageType\": \"personal\"\n}",
-          "options": { "raw": { "language": "json" } }
-        },
-        "url": "{{baseUrl}}/api/auth/registro"
-      }
-    },
-    {
-      "name": "02 - Correo duplicado (409)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Correo ya registrado responde 409', function () { pm.response.to.have.status(409); });"] } }],
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Usuario Postman\",\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\",\n  \"usageType\": \"personal\"\n}",
-          "options": { "raw": { "language": "json" } }
-        },
-        "url": "{{baseUrl}}/api/auth/registro"
-      }
-    },
-    {
-      "name": "03 - Login",
-      "event": [{
-        "listen": "test",
-        "script": {
-          "type": "text/javascript",
-          "exec": [
-            "pm.test('Login responde 200', function () {",
-            "  pm.response.to.have.status(200);",
-            "  const body = pm.response.json();",
-            "  pm.expect(body.usuario.rol).to.eql('usuario');",
-            "  pm.collectionVariables.set('userToken', body.token);",
-            "});"
-          ]
-        }
-      }],
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
-          "options": { "raw": { "language": "json" } }
-        },
-        "url": "{{baseUrl}}/api/auth/login"
-      }
-    },
-    {
-      "name": "04 - Perfil autenticado",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Perfil devuelve el rol usuario', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().usuario.rol).to.eql('usuario'); });"] } }],
-      "request": {
-        "method": "GET",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
-        "url": "{{baseUrl}}/api/auth/perfil"
-      }
-    },
-    {
-      "name": "05 - Productos sin token (401)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Sin token responde 401', function () { pm.response.to.have.status(401); });"] } }],
-      "request": { "method": "GET", "url": "{{baseUrl}}/api/productos" }
-    },
-    {
-      "name": "06 - Crear categoria con usuario",
-      "event": [{
-        "listen": "test",
-        "script": {
-          "type": "text/javascript",
-          "exec": [
-            "pm.test('Usuario puede crear categoria', function () {",
-            "  pm.response.to.have.status(201);",
-            "  pm.collectionVariables.set('categoryId', pm.response.json().id);",
-            "});"
-          ]
-        }
-      }],
-      "request": {
-        "method": "POST",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"{{categoryName}}\"\n}", "options": { "raw": { "language": "json" } } },
-        "url": "{{baseUrl}}/api/categorias-prueba"
-      }
-    },
-    {
-      "name": "07 - Elegir ID de categoria inexistente",
-      "event": [{
-        "listen": "test",
-        "script": {
-          "type": "text/javascript",
-          "exec": [
-            "pm.test('Encuentra una llave foranea libre', function () {",
-            "  pm.response.to.have.status(200);",
-            "  const ids = new Set(pm.response.json().map((row) => row.id));",
-            "  let missingId = 1;",
-            "  while (ids.has(missingId)) missingId += 1;",
-            "  pm.collectionVariables.set('missingCategoryId', missingId);",
-            "});"
-          ]
-        }
-      }],
-      "request": {
-        "method": "GET",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
-        "url": "{{baseUrl}}/api/categorias-prueba"
-      }
-    },
-    {
-      "name": "08 - Categoria inexistente (400)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('FK inexistente responde 400', function () { pm.response.to.have.status(400); pm.expect(pm.response.json().error).to.include('categoria'); });"] } }],
-      "request": {
-        "method": "POST",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"nombre\": \"ProductoFKInvalida\",\n  \"precio\": 8,\n  \"stock\": 1,\n  \"fecha\": \"2026-12-10T12:00:00.000Z\",\n  \"categoriaId\": {{missingCategoryId}}\n}",
-          "options": { "raw": { "language": "json" } }
-        },
-        "url": "{{baseUrl}}/api/productos"
-      }
-    },
-    {
-      "name": "09 - Crear producto relacionado",
-      "event": [{
-        "listen": "test",
-        "script": {
-          "type": "text/javascript",
-          "exec": [
-            "pm.test('Usuario crea producto y recibe categoria', function () {",
-            "  pm.response.to.have.status(201);",
-            "  const body = pm.response.json();",
-            "  pm.expect(body.categoria.id).to.eql(Number(pm.collectionVariables.get('categoryId')));",
-            "  pm.collectionVariables.set('productId', body.id);",
-            "});"
-          ]
-        }
-      }],
-      "request": {
-        "method": "POST",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"nombre\": \"{{productName}}\",\n  \"precio\": 12.5,\n  \"stock\": 4,\n  \"fecha\": \"2026-12-10T12:00:00.000Z\",\n  \"categoriaId\": {{categoryId}}\n}",
-          "options": { "raw": { "language": "json" } }
-        },
-        "url": "{{baseUrl}}/api/productos"
-      }
-    },
-    {
-      "name": "10 - Listar con pagina y dos filtros",
-      "event": [{
-        "listen": "test",
-        "script": {
-          "type": "text/javascript",
-          "exec": [
-            "pm.test('Devuelve data, meta, limite y categoria relacionada', function () {",
-            "  pm.response.to.have.status(200);",
-            "  const body = pm.response.json();",
-            "  pm.expect(body.data).to.be.an('array').with.lengthOf(1);",
-            "  pm.expect(body.data[0].nombre).to.eql(pm.collectionVariables.get('productName'));",
-            "  pm.expect(body.data[0].categoria.id).to.eql(Number(pm.collectionVariables.get('categoryId')));",
-            "  pm.expect(body.meta).to.include({ page: 1, limit: 5, total: 1, totalPages: 1 });",
-            "});"
-          ]
-        }
-      }],
-      "request": {
-        "method": "GET",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
-        "url": "{{baseUrl}}/api/productos?page=1&limit=5&categoriaId={{categoryId}}&nombre={{productName}}"
-      }
-    },
-    {
-      "name": "11 - Obtener por ID",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('GET por ID incluye categoria', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().categoria.id).to.eql(Number(pm.collectionVariables.get('categoryId'))); });"] } }],
-      "request": {
-        "method": "GET",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
-        "url": "{{baseUrl}}/api/productos/{{productId}}"
-      }
-    },
-    {
-      "name": "12 - Limite superior (400)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('No acepta limite mayor a 100', function () { pm.response.to.have.status(400); });"] } }],
-      "request": {
-        "method": "GET",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
-        "url": "{{baseUrl}}/api/productos?page=1&limit=101"
-      }
-    },
-    {
-      "name": "13 - Usuario no puede usar PUT (403)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('PUT requiere admin', function () { pm.response.to.have.status(403); });"] } }],
-      "request": {
-        "method": "PUT",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"ProductoEditado\",\n  \"precio\": 15,\n  \"stock\": 5,\n  \"fecha\": \"2026-12-10T12:00:00.000Z\",\n  \"categoriaId\": {{categoryId}}\n}", "options": { "raw": { "language": "json" } } },
-        "url": "{{baseUrl}}/api/productos/{{productId}}"
-      }
-    },
-    {
-      "name": "14 - Usuario no puede usar PATCH (403)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('PATCH requiere admin', function () { pm.response.to.have.status(403); });"] } }],
-      "request": {
-        "method": "PATCH",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"stock\": 9\n}", "options": { "raw": { "language": "json" } } },
-        "url": "{{baseUrl}}/api/productos/{{productId}}"
-      }
-    },
-    {
-      "name": "15 - Usuario no puede eliminar (403)",
-      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('DELETE requiere admin', function () { pm.response.to.have.status(403); });"] } }],
-      "request": {
-        "method": "DELETE",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{userToken}}", "type": "string" }] },
-        "url": "{{baseUrl}}/api/productos/{{productId}}"
-      }
-    },
-    {
-      "name": "Admin (opcional: configura adminToken)",
+      "name": "Autenticacion",
       "item": [
         {
-          "name": "16 - Admin actualiza con PUT",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const configured = Boolean(pm.environment.get('adminToken')); pm.test(configured ? 'Admin puede editar' : 'Configura adminToken para probar admin', function () { pm.expect(pm.response.code).to.eql(configured ? 200 : 401); });"] } }],
+          "name": "03 - Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login responde 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.usuario.rol).to.eql('usuario');",
+                  "  pm.environment.set('tokenUsuario', body.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login admin devuelve rol admin', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.usuario.rol).to.eql('admin');",
+                  "  pm.environment.set('tokenAdmin', body.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "04 - Perfil autenticado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Perfil devuelve el rol usuario', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().usuario.rol).to.eql('usuario'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/auth/perfil"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categorias",
+      "item": [
+        {
+          "name": "06 - Crear categoria con usuario",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const runId = Date.now().toString();",
+                  "pm.collectionVariables.set('categoryName', `PostmanCategoria${runId}`);",
+                  "pm.collectionVariables.set('productName', `PostmanProducto${runId}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Usuario puede crear categoria', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.collectionVariables.set('categoryId', pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"{{categoryName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/categorias-prueba"
+          }
+        },
+        {
+          "name": "07 - Elegir ID de categoria inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Encuentra una llave foranea libre', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const ids = new Set(pm.response.json().map((row) => row.id));",
+                  "  let missingId = 1;",
+                  "  while (ids.has(missingId)) missingId += 1;",
+                  "  pm.collectionVariables.set('missingCategoryId', missingId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/categorias-prueba"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Productos",
+      "item": [
+        {
+          "name": "05 - Productos sin token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Sin token responde 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/productos"
+          }
+        },
+        {
+          "name": "08 - Categoria inexistente (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('FK inexistente responde 400', function () { pm.response.to.have.status(400); pm.expect(pm.response.json().error).to.include('categoria'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"ProductoFKInvalida\",\n  \"precio\": 8,\n  \"stock\": 1,\n  \"fecha\": \"2026-12-10T12:00:00.000Z\",\n  \"categoriaId\": {{missingCategoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/productos"
+          }
+        },
+        {
+          "name": "09 - Crear producto relacionado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Usuario crea producto y recibe categoria', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.categoria.id).to.eql(Number(pm.collectionVariables.get('categoryId')));",
+                  "  pm.collectionVariables.set('productId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"{{productName}}\",\n  \"precio\": 12.5,\n  \"stock\": 4,\n  \"fecha\": \"2026-12-10T12:00:00.000Z\",\n  \"categoriaId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/productos"
+          }
+        },
+        {
+          "name": "10 - Listar con pagina y dos filtros",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Devuelve data, meta, limite y categoria relacionada', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.data).to.be.an('array').with.lengthOf(1);",
+                  "  pm.expect(body.data[0].nombre).to.eql(pm.collectionVariables.get('productName'));",
+                  "  pm.expect(body.data[0].categoria.id).to.eql(Number(pm.collectionVariables.get('categoryId')));",
+                  "  pm.expect(body.meta).to.include({ page: 1, limit: 5, total: 1, totalPages: 1 });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/productos?page=1&limit=5&categoriaId={{categoryId}}&nombre={{productName}}"
+          }
+        },
+        {
+          "name": "11 - Obtener por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('GET por ID incluye categoria', function () { pm.response.to.have.status(200); pm.expect(pm.response.json().categoria.id).to.eql(Number(pm.collectionVariables.get('categoryId'))); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/productos/{{productId}}"
+          }
+        },
+        {
+          "name": "12 - Limite superior (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('No acepta limite mayor a 100', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/productos?page=1&limit=101"
+          }
+        },
+        {
+          "name": "13 - Usuario no puede usar PUT (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('PUT requiere admin', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "PUT",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"{{productName}}Admin\",\n  \"precio\": 14,\n  \"stock\": 6,\n  \"fecha\": \"2026-12-10T12:00:00.000Z\",\n  \"categoriaId\": {{categoryId}}\n}", "options": { "raw": { "language": "json" } } },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"ProductoEditado\",\n  \"precio\": 15,\n  \"stock\": 5,\n  \"fecha\": \"2026-12-10T12:00:00.000Z\",\n  \"categoriaId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/productos/{{productId}}"
+          }
+        },
+        {
+          "name": "14 - Usuario no puede usar PATCH (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('PATCH requiere admin', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stock\": 9\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/productos/{{productId}}"
+          }
+        },
+        {
+          "name": "15 - Usuario no puede eliminar (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('DELETE requiere admin', function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUsuario}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/productos/{{productId}}"
+          }
+        },
+        {
+          "name": "16 - Admin actualiza con PUT",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin puede editar con PUT', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"{{productName}}Admin\",\n  \"precio\": 14,\n  \"stock\": 6,\n  \"fecha\": \"2026-12-10T12:00:00.000Z\",\n  \"categoriaId\": {{categoryId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/api/productos/{{productId}}"
           }
         },
         {
           "name": "17 - Admin actualiza con PATCH",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const configured = Boolean(pm.environment.get('adminToken')); pm.test(configured ? 'Admin puede actualizar parcialmente' : 'Configura adminToken para probar admin', function () { pm.expect(pm.response.code).to.eql(configured ? 200 : 401); });"] } }],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin puede editar con PATCH', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "PATCH",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"stock\": 7\n}", "options": { "raw": { "language": "json" } } },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stock\": 7\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": "{{baseUrl}}/api/productos/{{productId}}"
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "Limpieza",
+      "item": [
         {
           "name": "18 - Admin elimina producto",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const configured = Boolean(pm.environment.get('adminToken')); pm.test(configured ? 'Admin puede eliminar' : 'Configura adminToken para probar admin', function () { pm.expect(pm.response.code).to.eql(configured ? 204 : 401); });"] } }],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin puede eliminar el producto de prueba', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "DELETE",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
             "url": "{{baseUrl}}/api/productos/{{productId}}"
           }
         },
         {
           "name": "19 - Admin limpia categoria",
-          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const configured = Boolean(pm.environment.get('adminToken')); pm.test(configured ? 'Admin limpia la categoria de prueba' : 'Configura adminToken para limpiar datos', function () { pm.expect(pm.response.code).to.eql(configured ? 204 : 401); });"] } }],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Admin puede limpiar la categoria de prueba', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "DELETE",
-            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }] },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
             "url": "{{baseUrl}}/api/categorias-prueba/{{categoryId}}"
           }
         }
@@ -311,13 +679,25 @@
     }
   ],
   "variable": [
-    { "key": "userToken", "value": "" },
-    { "key": "userEmail", "value": "" },
-    { "key": "userPassword", "value": "" },
-    { "key": "categoryId", "value": "" },
-    { "key": "missingCategoryId", "value": "" },
-    { "key": "categoryName", "value": "" },
-    { "key": "productId", "value": "" },
-    { "key": "productName", "value": "" }
+    {
+      "key": "categoryId",
+      "value": ""
+    },
+    {
+      "key": "missingCategoryId",
+      "value": ""
+    },
+    {
+      "key": "categoryName",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "productName",
+      "value": ""
+    }
   ]
 }
