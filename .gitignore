@@ -1,0 +1,6 @@
+# Postman local mode generated artifacts; keep versioned JSON exports.
+/.postman/
+/postman/collections/
+/postman/datasets/
+/postman/globals/
+/postman/environments/*.environment.yaml
