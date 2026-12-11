@@ -4,6 +4,7 @@ import { prisma } from '../lib/prisma.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
 import { getOwnedPerfil } from '../lib/ownership.js'
 import { HttpError } from '../utils/httpError.js'
+import { parseBigIntId } from '../utils/parseBigIntId.js'
 
 export const transaccionesRouter = Router({ mergeParams: true })
 
@@ -20,7 +21,7 @@ const crearTransaccionSchema = z.object({
 transaccionesRouter.get(
   '/',
   asyncHandler(async (req, res) => {
-    const perfilId = BigInt(req.params.perfilId)
+    const perfilId = parseBigIntId(req.params.perfilId)
     await getOwnedPerfil(perfilId, req.usuarioId)
 
     const transacciones = await prisma.transaccion.findMany({
@@ -54,7 +55,7 @@ async function getOwnedTransaccion(perfilId, transaccionId) {
 transaccionesRouter.post(
   '/',
   asyncHandler(async (req, res) => {
-    const perfilId = BigInt(req.params.perfilId)
+    const perfilId = parseBigIntId(req.params.perfilId)
     await getOwnedPerfil(perfilId, req.usuarioId)
 
     const datos = crearTransaccionSchema.parse(req.body)
@@ -71,15 +72,16 @@ transaccionesRouter.post(
 transaccionesRouter.put(
   '/:id',
   asyncHandler(async (req, res) => {
-    const perfilId = BigInt(req.params.perfilId)
+    const perfilId = parseBigIntId(req.params.perfilId)
+    const transaccionId = parseBigIntId(req.params.id)
     await getOwnedPerfil(perfilId, req.usuarioId)
-    await getOwnedTransaccion(perfilId, BigInt(req.params.id))
+    await getOwnedTransaccion(perfilId, transaccionId)
 
     const datos = crearTransaccionSchema.parse(req.body)
     await validarCuentaYCategoria(perfilId, datos.cuentaId, datos.categoriaId)
 
     const transaccion = await prisma.transaccion.update({
-      where: { id: BigInt(req.params.id) },
+      where: { id: transaccionId },
       data: datos,
       include: { cuenta: true, categoria: true },
     })
@@ -90,11 +92,12 @@ transaccionesRouter.put(
 transaccionesRouter.delete(
   '/:id',
   asyncHandler(async (req, res) => {
-    const perfilId = BigInt(req.params.perfilId)
+    const perfilId = parseBigIntId(req.params.perfilId)
+    const transaccionId = parseBigIntId(req.params.id)
     await getOwnedPerfil(perfilId, req.usuarioId)
-    await getOwnedTransaccion(perfilId, BigInt(req.params.id))
+    await getOwnedTransaccion(perfilId, transaccionId)
 
-    await prisma.transaccion.delete({ where: { id: BigInt(req.params.id) } })
+    await prisma.transaccion.delete({ where: { id: transaccionId } })
     res.status(204).end()
   }),
 )

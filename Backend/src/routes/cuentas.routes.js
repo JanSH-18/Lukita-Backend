@@ -4,6 +4,7 @@ import { prisma } from '../lib/prisma.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
 import { getOwnedPerfil } from '../lib/ownership.js'
 import { HttpError } from '../utils/httpError.js'
+import { parseBigIntId } from '../utils/parseBigIntId.js'
 
 export const cuentasRouter = Router({ mergeParams: true })
 
@@ -22,7 +23,7 @@ async function getOwnedCuenta(perfilId, cuentaId) {
 cuentasRouter.get(
   '/',
   asyncHandler(async (req, res) => {
-    const perfilId = BigInt(req.params.perfilId)
+    const perfilId = parseBigIntId(req.params.perfilId)
     await getOwnedPerfil(perfilId, req.usuarioId)
 
     const cuentas = await prisma.cuenta.findMany({
@@ -36,7 +37,7 @@ cuentasRouter.get(
 cuentasRouter.post(
   '/',
   asyncHandler(async (req, res) => {
-    const perfilId = BigInt(req.params.perfilId)
+    const perfilId = parseBigIntId(req.params.perfilId)
     await getOwnedPerfil(perfilId, req.usuarioId)
 
     const { nombre, tipo, saldoInicial } = crearCuentaSchema.parse(req.body)
@@ -50,13 +51,14 @@ cuentasRouter.post(
 cuentasRouter.put(
   '/:id',
   asyncHandler(async (req, res) => {
-    const perfilId = BigInt(req.params.perfilId)
+    const perfilId = parseBigIntId(req.params.perfilId)
+    const cuentaId = parseBigIntId(req.params.id)
     await getOwnedPerfil(perfilId, req.usuarioId)
-    await getOwnedCuenta(perfilId, BigInt(req.params.id))
+    await getOwnedCuenta(perfilId, cuentaId)
 
     const { nombre, tipo, saldoInicial } = crearCuentaSchema.parse(req.body)
     const cuenta = await prisma.cuenta.update({
-      where: { id: BigInt(req.params.id) },
+      where: { id: cuentaId },
       data: { nombre, tipo, saldoInicial },
     })
     res.json(cuenta)
@@ -66,9 +68,9 @@ cuentasRouter.put(
 cuentasRouter.delete(
   '/:id',
   asyncHandler(async (req, res) => {
-    const perfilId = BigInt(req.params.perfilId)
+    const perfilId = parseBigIntId(req.params.perfilId)
+    const cuentaId = parseBigIntId(req.params.id)
     await getOwnedPerfil(perfilId, req.usuarioId)
-    const cuentaId = BigInt(req.params.id)
     await getOwnedCuenta(perfilId, cuentaId)
 
     const [movimientos, recurrentes] = await Promise.all([

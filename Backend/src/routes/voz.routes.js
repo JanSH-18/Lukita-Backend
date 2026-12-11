@@ -8,6 +8,7 @@ import { HttpError } from '../utils/httpError.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
 import { getOwnedPerfil } from '../lib/ownership.js'
 import { categoriasDeGasto } from '../lib/categorias.js'
+import { parseBigIntId } from '../utils/parseBigIntId.js'
 
 export const vozRouter = Router({ mergeParams: true })
 
@@ -105,7 +106,7 @@ vozRouter.post(
   '/',
   upload.single('audio'),
   asyncHandler(async (req, res) => {
-    const perfilId = BigInt(req.params.perfilId)
+    const perfilId = parseBigIntId(req.params.perfilId)
     await getOwnedPerfil(perfilId, req.usuarioId)
 
     if (!req.file) throw new HttpError(400, 'Falta el archivo "audio"')

@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { prisma } from '../lib/prisma.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
 import { getOwnedPerfil } from '../lib/ownership.js'
+import { parseBigIntId } from '../utils/parseBigIntId.js'
 
 export const categoriasRouter = Router({ mergeParams: true })
 
@@ -18,7 +19,7 @@ const crearCategoriaSchema = z.object({
 categoriasRouter.get(
   '/',
   asyncHandler(async (req, res) => {
-    const perfilId = BigInt(req.params.perfilId)
+    const perfilId = parseBigIntId(req.params.perfilId)
     await getOwnedPerfil(perfilId, req.usuarioId)
 
     const categorias = await prisma.categoria.findMany({
@@ -32,7 +33,7 @@ categoriasRouter.get(
 categoriasRouter.post(
   '/',
   asyncHandler(async (req, res) => {
-    const perfilId = BigInt(req.params.perfilId)
+    const perfilId = parseBigIntId(req.params.perfilId)
     await getOwnedPerfil(perfilId, req.usuarioId)
 
     const { nombre, tipo, color } = crearCategoriaSchema.parse(req.body)

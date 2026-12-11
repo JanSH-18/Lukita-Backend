@@ -7,6 +7,7 @@ import { prisma } from '../lib/prisma.js'
 import { HttpError } from '../utils/httpError.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
 import { getOwnedPerfil } from '../lib/ownership.js'
+import { parseBigIntId } from '../utils/parseBigIntId.js'
 
 export const chatRouter = Router({ mergeParams: true })
 
@@ -235,7 +236,7 @@ const textoSchema = z.object({ texto: z.string().trim().min(1).max(600) })
 chatRouter.post(
   '/',
   asyncHandler(async (req, res) => {
-    const perfilId = BigInt(req.params.perfilId)
+    const perfilId = parseBigIntId(req.params.perfilId)
     await getOwnedPerfil(perfilId, req.usuarioId)
     const { pregunta } = preguntaSchema.parse(req.body)
 
@@ -254,7 +255,7 @@ chatRouter.post(
 chatRouter.post(
   '/hablar',
   asyncHandler(async (req, res) => {
-    const perfilId = BigInt(req.params.perfilId)
+    const perfilId = parseBigIntId(req.params.perfilId)
     await getOwnedPerfil(perfilId, req.usuarioId)
     const { texto } = textoSchema.parse(req.body)
 
